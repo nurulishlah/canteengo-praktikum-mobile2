@@ -26,3 +26,13 @@ Contoh tabel dan kebijakan read-only ada di `supabase/menu.sql`; tinjau izin
 dan RLS sesuai proyek sebelum menjalankannya. Native menggunakan cache Isar;
 web hanya cache memori yang hilang saat reload. Lihat `LESSON_VERIFICATION.md`
 untuk keterbatasan dan bukti pengujian.
+
+
+## Status filter dan sinkronisasi
+
+Chip kategori saat ini memfilter daftar di memori. Query kategori Isar dan
+Supabase tersedia untuk latihan tetapi belum terhubung ke chip; jangan anggap
+filter server sudah aktif. Tanggal di layar adalah waktu revalidasi berhasil
+pada sesi aplikasi saat ini, bukan timestamp persisten atau bukti sinkronisasi
+server. Rincian, urutan starter, dan batas pengujian ada di
+`LESSON_VERIFICATION.md`.
