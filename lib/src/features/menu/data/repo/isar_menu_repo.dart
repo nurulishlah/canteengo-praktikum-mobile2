@@ -16,6 +16,12 @@ class IsarMenuRepo implements RefreshableMenuRepo {
     return cached.map((item) => item.toDomain()).toList();
   }
 
+  /// Query the cached collection using its category index.
+  Future<List<MenuItem>> fetchCategory(String category) async {
+    final items = await db.menuItemIsars.where().categoryEqualTo(category).findAll();
+    return items.map((item) => item.toDomain()).toList();
+  }
+
   @override
   Future<List<MenuItem>> refresh() async {
     final items = await source.fetchMenu();
