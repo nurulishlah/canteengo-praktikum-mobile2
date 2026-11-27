@@ -26,7 +26,7 @@ Rencana: pertahankan CanteenGo ketika membuat proyek GeoCamera terpisah untuk
 07–09; jangan menimpa riwayat atau aplikasi CanteenGo. 02: navigasi adaptif,
 grid dan aksesibilitas; 03: Riverpod dan cart; 04: Isar/cache; 05: Supabase;
 06: arsitektur; 07: camera/lokasi; 08: animasi; 09: testing dan Android release.
-Tidak satu pun implementasi 02–09 telah dibuat atau diverifikasi.
+02 dimulai tetapi belum lengkap; 03–09 belum diimplementasikan atau diverifikasi.
 
 ## Implementasi 01 yang tersedia
 
@@ -77,3 +77,9 @@ Dart 3.14.0. Pada implementasi parsial 01 di `main`:
 Gunakan path SDK di atas atau tambahkan bin ke PATH sebelum mengulang perintah.
 
 Pada penyelesaian latihan 01: build_runner berhasil, flutter test 3 tes lulus, dan flutter analyze tanpa issue. Dummy count bukan state nyata. Splash tidak diimplementasikan karena tidak ada langkah spesifik dalam sumber. Lint tetap flutter_lints, bukan very_good_analysis.
+
+## Progres parsial 02
+
+ShellRoute mempertahankan navigasi bottom bar pada lebar <600 dan rail pada lebar lebih besar, serta grid menu 2/3/4 kolom. Navigasi memilih rute aktual; grid tidak menyembunyikan menu pertama di balik skeleton contoh sumber. Tes widget memeriksa navigasi responsif dan dua breakpoint grid. Belum ada tokens/breakpoints terpisah, skeleton, empty/error state, pengujian RTL, keyboard, text scaling atau reduced motion; grid pada layar sempit dan skala teks besar belum diverifikasi. Tombol tambah masih placeholder. Jangan membuat praktikum-03 sampai cakupan 02 selesai.
+
+Pada progres 02, `flutter test` lulus 5 tes dan `flutter analyze` tidak menemukan issue. Tidak ada pengujian device atau browser.
