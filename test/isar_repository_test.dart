@@ -17,13 +17,22 @@ class Source implements MenuRepo {
 void main() {
   test('category query reads only matching cached rows', () async {
     await Isar.initializeIsarCore(download: true);
-    final dir = await Directory(Platform.environment['TMPDIR']!).createTemp('category');
-    final db = await Isar.open([MenuItemIsarSchema], directory: dir.path, name: 'category', inspector: false);
+    final dir = await Directory(Platform.environment['TMPDIR']!)
+        .createTemp('category');
+    final db = await Isar.open(
+      [MenuItemIsarSchema],
+      directory: dir.path,
+      name: 'category',
+      inspector: false,
+    );
     try {
-      final repo = IsarMenuRepo(db, Source(const [
-        MenuItem(id: '1', name: 'Tea', price: 4, category: 'drink'),
-        MenuItem(id: '2', name: 'Rice', price: 5),
-      ]));
+      final repo = IsarMenuRepo(
+        db,
+        Source(const [
+          MenuItem(id: '1', name: 'Tea', price: 4, category: 'drink'),
+          MenuItem(id: '2', name: 'Rice', price: 5),
+        ]),
+      );
       await repo.refresh();
       expect((await repo.fetchCategory('drink')).map((e) => e.name), ['Tea']);
       expect(await repo.fetchCategory('missing'), isEmpty);

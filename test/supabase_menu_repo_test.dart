@@ -5,6 +5,25 @@ import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
+  test('category request applies a backend equality filter', () async {
+    final httpClient = MockClient((request) async {
+      expect(request.url.queryParameters['category'], 'eq.drink');
+      return http.Response(
+        '[]',
+        200,
+        headers: {'content-type': 'application/json'},
+        request: request,
+      );
+    });
+    final client = SupabaseClient(
+      'https://example.supabase.co',
+      'anon',
+      httpClient: httpClient,
+    );
+    expect(await SupabaseMenuRepo(client).fetchCategory('drink'), isEmpty);
+    client.dispose();
+  });
+
   test('maps ordered backend rows and propagates failed requests', () async {
     var fail = false;
     final httpClient = MockClient((request) async {
