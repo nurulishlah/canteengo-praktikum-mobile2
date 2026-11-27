@@ -98,7 +98,7 @@ class _GeoCameraPageState extends State<GeoCameraPage> {
         return;
       }
 
-      // Simpan foto sebelum mengambil lokasi agar tetap tersedia saat GPS gagal.
+      // Simpan foto segera, walaupun pengambilan lokasi nanti gagal.
       setState(() {
         _image = File(photo.path);
         _locationMessage = "Mengambil lokasi...";
