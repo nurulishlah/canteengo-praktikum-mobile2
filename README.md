@@ -15,3 +15,14 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Sumber menu Supabase (praktikum 5)
+
+Tanpa konfigurasi aplikasi menggunakan data contoh. Untuk memakai backend uji,
+jalankan dengan `--dart-define=SUPABASE_URL=...` dan
+`--dart-define=SUPABASE_ANON_KEY=...` (keduanya wajib bersamaan). Anon key
+adalah konfigurasi publik, bukan rahasia; jangan gunakan service-role key.
+Contoh tabel dan kebijakan read-only ada di `supabase/menu.sql`; tinjau izin
+dan RLS sesuai proyek sebelum menjalankannya. Native menggunakan cache Isar;
+web hanya cache memori yang hilang saat reload. Lihat `LESSON_VERIFICATION.md`
+untuk keterbatasan dan bukti pengujian.

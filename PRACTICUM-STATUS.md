@@ -1,5 +1,10 @@
 # Status praktikum (27 November 2026)
 
+> Pembaruan: kondisi dan hasil verifikasi terbaru ada di `LESSON_VERIFICATION.md`.
+> Branch `praktikum-03` sampai `praktikum-07` kini ada. Branch 05–07
+> mewarisi keterbatasan praktikum 4/5 yang dicatat di sana; bukan starter
+> yang telah memenuhi seluruh latihan. Catatan di bawah bersifat historis.
+
 Repository lokal ini **belum lengkap**. Sumber yang digunakan adalah sembilan file
 `01-extracted.md`–`09-extracted.md` dan `README-ingestion.md` di
 `/Users/muhamad/.hermes/profiles/elkatum/cache/scratch/canteengo-notion/`.

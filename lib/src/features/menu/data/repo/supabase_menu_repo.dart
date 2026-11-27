@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/models/menu_item.dart';
 import 'menu_repo.dart';
+import '../dto/menu_item_dto.dart';
 
 class SupabaseMenuRepo implements MenuRepo {
   SupabaseMenuRepo(this.client);
@@ -13,17 +14,6 @@ class SupabaseMenuRepo implements MenuRepo {
         .from('menu_items')
         .select('id,name,price,available,image_url,category')
         .order('name', ascending: true);
-    return rows
-        .map(
-          (row) => MenuItem(
-            id: row['id'] as String,
-            name: row['name'] as String,
-            price: row['price'] as int,
-            available: row['available'] as bool,
-            imageUrl: row['image_url'] as String?,
-            category: row['category'] as String,
-          ),
-        )
-        .toList();
+    return rows.map((row) => MenuItemDto.fromSupabase(row).toDomain()).toList();
   }
 }

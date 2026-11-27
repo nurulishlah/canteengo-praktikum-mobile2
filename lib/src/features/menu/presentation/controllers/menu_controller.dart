@@ -3,25 +3,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repo/menu_repo.dart';
 import '../../data/repo/menu_repo_factory.dart';
 import '../../domain/models/menu_item.dart';
+import '../../domain/usecases/refresh_menu.dart';
 
 final menuRepoProvider = Provider<MenuRepo>(
   (ref) => createMenuRepo(FakeMenuRepo()),
 );
 
 class MenuController extends StateNotifier<AsyncValue<List<MenuItem>>> {
-  MenuController(this.repo) : super(const AsyncValue.loading()) {
+  MenuController(MenuRepo repo)
+    : useCase = RefreshMenu(repo),
+      super(const AsyncValue.loading()) {
     load();
   }
-  final MenuRepo repo;
+  final RefreshMenu useCase;
   Future<void> load() async {
     state = const AsyncValue.loading();
-    final result = await AsyncValue.guard(repo.fetchMenu);
+    final result = await AsyncValue.guard(useCase.load);
     if (!mounted) return;
     state = result;
-    if (result.hasValue && repo is RefreshableMenuRepo) {
+    if (result.hasValue) {
       try {
-        final fresh = await (repo as RefreshableMenuRepo).refresh();
-        if (mounted) state = AsyncValue.data(fresh);
+        final fresh = await useCase.revalidate();
+        if (mounted && fresh != null) state = AsyncValue.data(fresh);
       } catch (_) {
         // Keep the cached data when revalidation fails.
       }
