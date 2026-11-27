@@ -9,3 +9,8 @@
 ## Lesson 4 follow-up
 - Native builds use Isar Community 3.4.1. A conditional factory excludes generated Isar schemas from web compilation; web uses a volatile in-memory cache, **not IndexedDB**, and loses data on reload. This is an intentional deviation, not equivalent offline persistence.
 - `flutter build web` succeeded; `flutter analyze` passed and all 18 tests passed, including native Isar replacement and in-memory cache. No web browser offline/reload or Android device test was performed. Category database querying, migration and sync timestamp UI remain unimplemented; lesson 4 is partial.
+
+## Lesson 5 (partial)
+- `SUPABASE_URL` and `SUPABASE_ANON_KEY` dart-defines opt into the Supabase source, wrapped in the existing native cache / volatile web cache. Both must be set or both omitted; omission uses fake data. Anon keys are public client configuration, not secrets; never put a service-role key in the app. SQL example enables RLS and grants public SELECT only, unlike the insecure no-RLS example in the teaching material; review policies for your project.
+- Supabase repository has an HTTP-mocked mapping/order/error test. Live Supabase, authentication, storage, Realtime, RLS enforcement and backend category filtering have not been verified or implemented; UI category filtering remains client-side. The source marks auth, storage and realtime optional, despite broader stated goals.
+- `praktikum-05` points to lesson 4's partial snapshot, not a fully completed lesson; its known gaps above must be addressed before treating it as a complete starter.
