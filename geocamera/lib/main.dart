@@ -1,4 +1,8 @@
+import 'dart:io'; // Untuk mengakses File
+
 import 'package:material_ui/material_ui.dart';
+import 'package:image_picker/image_picker.dart'; // Import Image Picker
+import 'package:geolocator/geolocator.dart'; // Import Geolocator
 
 void main() {
   runApp(const MyApp());
@@ -7,115 +11,186 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: const GeoCameraPage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class GeoCameraPage extends StatefulWidget {
+  const GeoCameraPage({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<GeoCameraPage> createState() => _GeoCameraPageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _GeoCameraPageState extends State<GeoCameraPage> {
+  // Variabel untuk menyimpan file foto
+  File? _image;
 
-  void _incrementCounter() {
+  // Variabel untuk menyimpan teks lokasi
+  String _locationMessage = "Lokasi belum diambil";
+
+  // Variabel loading agar UI tidak freeze
+  bool _isLoading = false;
+
+  // Instance ImagePicker
+  final ImagePicker _picker = ImagePicker();
+
+  // FUNGSI 1: Meminta Izin & Ambil Lokasi
+  Future<Position> _determinePosition() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Cek apakah GPS aktif
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return Future.error('Layanan lokasi (GPS) nonaktif.');
+    }
+
+    // Cek izin aplikasi
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return Future.error('Izin lokasi ditolak.');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      return Future.error('Izin lokasi ditolak permanen.');
+    }
+
+    // Jika semua aman, ambil posisi saat ini
+    return await Geolocator.getCurrentPosition();
+  }
+
+  // FUNGSI UTAMA: Ambil Foto lalu Ambil Lokasi
+  Future<void> _takePictureAndLocation() async {
+    if (_isLoading) return;
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _isLoading = true; // Mulai loading
     });
+
+    try {
+      // 1. Buka Kamera
+      final XFile? photo = await _picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 50, // Kompresi agar tidak terlalu besar
+      );
+      if (!mounted) return;
+
+      // Jika user menekan tombol 'Back' (batal foto)
+      if (photo == null) {
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
+
+      // Simpan foto segera agar foto tidak hilang jika GPS gagal
+      setState(() {
+        _image = File(photo.path);
+        _locationMessage = "Mengambil lokasi...";
+      });
+
+      // 2. Ambil Lokasi (Hanya jika foto berhasil diambil)
+      Position position = await _determinePosition();
+      if (!mounted) return;
+
+      // 3. Update State (Tampilan)
+      setState(() {
+        _locationMessage =
+            "Latitude: ${position.latitude}\nLongitude: ${position.longitude}";
+        _isLoading = false; // Selesai loading
+      });
+    } catch (e) {
+      if (!mounted) return;
+      // Tangani error (misal: GPS mati, atau Izin ditolak)
+      setState(() {
+        _isLoading = false;
+        _locationMessage = "Gagal mengambil data: $e";
+      });
+      debugPrint("$e");
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+        title: const Text('GeoCamera Praktikum'),
+        backgroundColor: Colors.blueAccent,
+        foregroundColor: Colors.white,
       ),
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // AREA FOTO
+              Container(
+                height: 300,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  border: Border.all(color: Colors.grey),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: _image == null
+                    ? const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.image_not_supported,
+                            size: 50,
+                            color: Colors.grey,
+                          ),
+                          Text("Belum ada foto"),
+                        ],
+                      )
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.file(_image!, fit: BoxFit.cover),
+                      ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // AREA LOKASI
+              Text(
+                _locationMessage,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              // TOMBOL AKSI
+              _isLoading
+                  ? const CircularProgressIndicator()
+                  : ElevatedButton.icon(
+                      onPressed: _takePictureAndLocation,
+                      icon: const Icon(Icons.camera_alt),
+                      label: const Text('Ambil Foto & Lokasi'),
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 30,
+                          vertical: 15,
+                        ),
+                      ),
+                    ),
+            ],
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }

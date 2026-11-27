@@ -1,30 +1,69 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:geocamera_app/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Rapid taps start only one camera request', (tester) async {
+    const camera = MethodChannel('plugins.flutter.io/image_picker');
+    final pending = Completer<Object?>();
+    var requests = 0;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(camera, (call) {
+      requests++;
+      return pending.future;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(camera, null));
     await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.text('Ambil Foto & Lokasi'));
+    await tester.tap(find.text('Ambil Foto & Lokasi'));
     await tester.pump();
+    expect(requests, 1);
+    pending.complete(null);
+    await tester.pumpAndSettle();
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('GPS failure preserves captured photo', (tester) async {
+    final photo = File('.dart_tool/test-photo.png');
+    photo.writeAsBytesSync(
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a3sAAAAASUVORK5CYII=',
+      ),
+    );
+    addTearDown(() => photo.deleteSync());
+    const camera = MethodChannel('plugins.flutter.io/image_picker');
+    const gps = MethodChannel('flutter.baseflow.com/geolocator');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(camera, (call) async => photo.path);
+    messenger.setMockMethodCallHandler(gps, (call) async => false);
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(camera, null);
+      messenger.setMockMethodCallHandler(gps, null);
+    });
+    await tester.pumpWidget(const MyApp());
+    await tester.tap(find.text('Ambil Foto & Lokasi'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Gagal mengambil data:'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is FileImage &&
+            (widget.image as FileImage).file.path == photo.path,
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Tampilan awal GeoCamera', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    expect(find.text('GeoCamera Praktikum'), findsOneWidget);
+    expect(find.text('Lokasi belum diambil'), findsOneWidget);
+    expect(find.byIcon(Icons.camera_alt), findsOneWidget);
+    expect(find.text('Belum ada foto'), findsOneWidget);
   });
 }
