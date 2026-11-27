@@ -26,8 +26,10 @@ void main() {
     container.read(menuControllerProvider);
     await Future<void>.delayed(Duration.zero);
     expect(container.read(menuControllerProvider).value!.single.name, 'Cached');
+    expect(container.read(menuLastSyncProvider), isNull);
     repo.fresh.complete(const [MenuItem(id: 'a', name: 'Fresh', price: 2)]);
     await Future<void>.delayed(Duration.zero);
     expect(container.read(menuControllerProvider).value!.single.name, 'Fresh');
+    expect(container.read(menuLastSyncProvider), isNotNull);
   });
 }

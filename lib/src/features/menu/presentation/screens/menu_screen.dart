@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../cart/domain/models/cart_item.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
@@ -31,6 +32,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
         ? 5
         : 4;
     final menu = ref.watch(filteredMenuProvider);
+    final lastSync = ref.watch(menuLastSyncProvider);
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -64,6 +66,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                             }[category],
                       ),
                   ],
+                ),
+                Text(
+                  lastSync == null
+                      ? 'Belum ada sinkronisasi pada sesi ini'
+                      : 'Sinkronisasi sesi ini: ${DateFormat('dd/MM/yyyy HH:mm').format(lastSync.toLocal())}',
                 ),
                 menu.when(
                   loading: () =>

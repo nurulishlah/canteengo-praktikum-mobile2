@@ -10,12 +10,13 @@ final menuRepoProvider = Provider<MenuRepo>(
 );
 
 class MenuController extends StateNotifier<AsyncValue<List<MenuItem>>> {
-  MenuController(MenuRepo repo)
+  MenuController(MenuRepo repo, [this.onSync])
     : useCase = RefreshMenu(repo),
       super(const AsyncValue.loading()) {
     load();
   }
   final RefreshMenu useCase;
+  final void Function(DateTime)? onSync;
   Future<void> load() async {
     state = const AsyncValue.loading();
     final result = await AsyncValue.guard(useCase.load);
@@ -24,7 +25,10 @@ class MenuController extends StateNotifier<AsyncValue<List<MenuItem>>> {
     if (result.hasValue) {
       try {
         final fresh = await useCase.revalidate();
-        if (mounted && fresh != null) state = AsyncValue.data(fresh);
+        if (mounted && fresh != null) {
+          state = AsyncValue.data(fresh);
+          onSync?.call(DateTime.now());
+        }
       } catch (_) {
         // Keep the cached data when revalidation fails.
       }
@@ -32,9 +36,14 @@ class MenuController extends StateNotifier<AsyncValue<List<MenuItem>>> {
   }
 }
 
+final menuLastSyncProvider = StateProvider<DateTime?>((ref) => null);
+
 final menuControllerProvider =
     StateNotifierProvider<MenuController, AsyncValue<List<MenuItem>>>(
-      (ref) => MenuController(ref.watch(menuRepoProvider)),
+      (ref) => MenuController(
+        ref.watch(menuRepoProvider),
+        (time) => ref.read(menuLastSyncProvider.notifier).state = time,
+      ),
     );
 
 final menuCategoryProvider = StateProvider<String?>((ref) => null);

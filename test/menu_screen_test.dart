@@ -14,6 +14,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('CanteenGo — Menu'), findsOneWidget);
+    expect(find.text('Belum ada sinkronisasi pada sesi ini'), findsOneWidget);
     expect(find.text('Nasi Goreng'), findsOneWidget);
     await tester.tap(find.text('Ke Keranjang'));
     await tester.pumpAndSettle();
