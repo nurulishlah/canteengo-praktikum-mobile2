@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class MenuScreen extends StatelessWidget {
+import '../../../../app/layout/breakpoints.dart';
+import '../../../../app/theme/tokens.dart';
+
+class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
+
+  @override
+  State<MenuScreen> createState() => _MenuScreenState();
+}
+
+class _MenuScreenState extends State<MenuScreen> {
+  String selected = 'Semua';
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final columns = width < 600
+    final columns = width < Breakpoints.tablet
         ? 2
-        : width < 1024
+        : width < Breakpoints.desktop
         ? 3
+        : width > 1400
+        ? 5
         : 4;
     const items = [
       ('Nasi Goreng', 20000),
@@ -19,35 +31,57 @@ class MenuScreen extends StatelessWidget {
       ('Ayam Geprek', 22000),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('CanteenGo — Menu')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          GridView.count(
-            crossAxisCount: columns,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.5,
-            children: [
-              for (final item in items)
-                _MenuCard(title: item.$1, price: item.$2),
-            ],
+      body: CustomScrollView(
+        slivers: [
+          const SliverAppBar(
+            pinned: true,
+            expandedHeight: 100,
+            flexibleSpace: FlexibleSpaceBar(title: Text('CanteenGo — Menu')),
           ),
-          const SizedBox(height: 24),
-          Wrap(
-            spacing: 12,
-            children: [
-              FilledButton(
-                onPressed: () => context.goNamed('cart'),
-                child: const Text('Ke Keranjang'),
-              ),
-              OutlinedButton(
-                onPressed: () => context.goNamed('orders'),
-                child: const Text('Lihat Pesanan'),
-              ),
-            ],
+          SliverPadding(
+            padding: const EdgeInsets.all(Tokens.l),
+            sliver: SliverList.list(
+              children: [
+                Wrap(
+                  spacing: Tokens.s,
+                  children: [
+                    for (final category in ['Semua', 'Makanan', 'Minuman'])
+                      ChoiceChip(
+                        label: Text(category),
+                        selected: selected == category,
+                        onSelected: (_) => setState(() => selected = category),
+                      ),
+                  ],
+                ),
+                GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  mainAxisExtent:
+                      150 * MediaQuery.textScalerOf(context).scale(1),
+                  children: [
+                    for (final item in items)
+                      _MenuCard(title: item.$1, price: item.$2),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Wrap(
+                  spacing: 12,
+                  children: [
+                    FilledButton(
+                      onPressed: () => context.goNamed('cart'),
+                      child: const Text('Ke Keranjang'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => context.goNamed('orders'),
+                      child: const Text('Lihat Pesanan'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -71,7 +105,7 @@ class _MenuCard extends StatelessWidget {
           Text('Rp $price'),
           const Spacer(),
           Align(
-            alignment: Alignment.bottomRight,
+            alignment: AlignmentDirectional.bottomEnd,
             child: IconButton(
               tooltip: 'Tambah $title ke keranjang',
               icon: const Icon(Icons.add_shopping_cart_outlined),
