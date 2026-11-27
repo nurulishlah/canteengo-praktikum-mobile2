@@ -14,6 +14,7 @@ class MenuScreen extends StatelessWidget {
           const _MenuCard(title: 'Nasi Goreng', price: 20000),
           const _MenuCard(title: 'Mie Ayam', price: 18000),
           const _MenuCard(title: 'Es Teh Manis', price: 6000),
+          const _MenuCard(title: 'Ayam Geprek', price: 22000),
           const SizedBox(height: 24),
           Row(
             children: [

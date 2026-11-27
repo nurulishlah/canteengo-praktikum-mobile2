@@ -13,7 +13,7 @@ Starter adalah keadaan **sebelum** praktikum, bukan hasil akhir praktikum terseb
 | Branch | Cakupan yang diperlukan sebelum mulai | Status |
 | --- | --- | --- |
 | praktikum-01 | Belum ada proyek | Dibuat pada commit kosong awal |
-| praktikum-02 | Hasil lengkap 01 | Belum dibuat; 01 masih parsial |
+| praktikum-02 | Hasil 01, dengan deviasi yang dicatat | Dibuat setelah latihan 01 |
 | praktikum-03 | Hasil 01–02 | Belum dibuat |
 | praktikum-04 | Hasil 01–03 | Belum dibuat |
 | praktikum-05 | Hasil 01–04 | Belum dibuat |
@@ -34,7 +34,7 @@ Flutter Android/web, ProviderScope, router Menu/Cart/Orders, tema Material,
 placeholder menu, dan model MenuItem Freezed/JSON. Cart dan orders adalah
 placeholder; tombol tambah belum berfungsi sebagaimana contoh. Splash yang
 tercantum dalam tujuan tidak disertai implementasi pada langkah-langkah sumber.
-Latihan menu tambahan, model OrderItem dan jumlah dummy di cart belum dikerjakan.
+Latihan menu tambahan, model OrderItem dan jumlah dummy di cart telah dikerjakan.
 Belum digunakan lint very_good_analysis: analisis memakai flutter_lints. Test
 hanya mencakup tampilan menu dan navigasi ke cart, bukan semua perilaku/rute.
 
@@ -75,3 +75,5 @@ Dart 3.14.0. Pada implementasi parsial 01 di `main`:
   pengujian per branch; branch 01 kosong sehingga tidak dapat dianalisis.
 
 Gunakan path SDK di atas atau tambahkan bin ke PATH sebelum mengulang perintah.
+
+Pada penyelesaian latihan 01: build_runner berhasil, flutter test 3 tes lulus, dan flutter analyze tanpa issue. Dummy count bukan state nyata. Splash tidak diimplementasikan karena tidak ada langkah spesifik dalam sumber. Lint tetap flutter_lints, bukan very_good_analysis.

@@ -7,7 +7,7 @@ class CartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Keranjang Anda')),
-      body: const Center(child: Text('Keranjang kosong (UI-first).')),
+      body: const Center(child: Text('Total 2 item di keranjang')),
     );
   }
 }
