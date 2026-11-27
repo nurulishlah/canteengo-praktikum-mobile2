@@ -96,6 +96,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                 id: item.id,
                                 title: item.name,
                                 price: item.price,
+                                available: item.available,
                               ),
                           ],
                         ),
@@ -124,10 +125,16 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 }
 
 class _MenuCard extends ConsumerWidget {
-  const _MenuCard({required this.id, required this.title, required this.price});
+  const _MenuCard({
+    required this.id,
+    required this.title,
+    required this.price,
+    required this.available,
+  });
   final String id;
   final String title;
   final int price;
+  final bool available;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Card(
@@ -138,15 +145,20 @@ class _MenuCard extends ConsumerWidget {
         children: [
           Text(title),
           Text('Rp $price'),
+          if (!available) const Text('Tidak tersedia'),
           const Spacer(),
           Align(
             alignment: AlignmentDirectional.bottomEnd,
             child: IconButton(
-              tooltip: 'Tambah $title ke keranjang',
+              tooltip: available
+                  ? 'Tambah $title ke keranjang'
+                  : '$title tidak tersedia',
               icon: const Icon(Icons.add_shopping_cart_outlined),
-              onPressed: () => ref
-                  .read(cartProvider.notifier)
-                  .add(CartItem(menuId: id, name: title, price: price)),
+              onPressed: !available
+                  ? null
+                  : () => ref
+                        .read(cartProvider.notifier)
+                        .add(CartItem(menuId: id, name: title, price: price)),
             ),
           ),
         ],

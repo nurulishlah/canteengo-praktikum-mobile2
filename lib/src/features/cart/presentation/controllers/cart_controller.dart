@@ -1,11 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/cart_item.dart';
+import '../../../menu/presentation/controllers/menu_controller.dart';
+import '../../../menu/domain/models/menu_item.dart';
 
 class CartController extends StateNotifier<List<CartItem>> {
-  CartController() : super(const []);
+  CartController(this.readMenu) : super(const []);
+
+  final AsyncValue<List<MenuItem>> Function() readMenu;
 
   void add(CartItem item) {
+    final menu = readMenu();
+    if (menu is! AsyncData<List<MenuItem>> ||
+        !menu.value.any(
+          (entry) => entry.id == item.menuId && entry.available,
+        )) {
+      return;
+    }
     // Optimistic: langsung update UI
     final i = state.indexWhere((e) => e.menuId == item.menuId);
     if (i == -1) {
@@ -36,7 +47,7 @@ class CartController extends StateNotifier<List<CartItem>> {
 }
 
 final cartProvider = StateNotifierProvider<CartController, List<CartItem>>(
-  (ref) => CartController(),
+  (ref) => CartController(() => ref.read(menuControllerProvider)),
 );
 
 final cartTotalProvider = Provider<int>(
