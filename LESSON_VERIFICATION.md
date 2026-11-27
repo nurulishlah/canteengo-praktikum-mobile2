@@ -1,5 +1,9 @@
 # Lesson implementation and verification notes
 
+> Historical record: for the current GeoCamera branch mapping and new test results,
+> see `GEO-STAGES.md`. References below to the old `praktikum-07` pointer and
+> uncreated branches describe the state at the time of those entries.
+
 ## Follow-up on `main` (after starter snapshots)
 
 - Lesson 4: `IsarMenuRepo.fetchCategory` performs an indexed database query; a real native Isar test covers matching and absent categories. `MenuItemIsar.updatedAt` already existed. The screen now shows the time of a successful revalidation **in the current app session only**; it does not read the persisted field and resets on restart. Empty datasets, initial fetch versus revalidation, and failed revalidation do not provide a durable last-success timestamp. This exercise remains partial.

@@ -1,9 +1,9 @@
 # Status praktikum (27 November 2026)
 
-> Pembaruan: kondisi dan hasil verifikasi terbaru ada di `LESSON_VERIFICATION.md`.
-> Branch `praktikum-03` sampai `praktikum-07` kini ada. Branch 05–07
-> mewarisi keterbatasan praktikum 4/5 yang dicatat di sana; bukan starter
-> yang telah memenuhi seluruh latihan. Catatan di bawah bersifat historis.
+> **Pembaruan:** peta branch dan verifikasi terkini ada di `GEO-STAGES.md`.
+> Semua status dan rencana di bawah adalah catatan historis, bukan kondisi saat ini.
+> Branch 05–09 mewarisi keterbatasan praktikum 4/5 yang dicatat di
+> `LESSON_VERIFICATION.md`; latihan prasyarat belum sepenuhnya selesai.
 
 Repository lokal ini **belum lengkap**. Sumber yang digunakan adalah sembilan file
 `01-extracted.md`–`09-extracted.md` dan `README-ingestion.md` di

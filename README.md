@@ -1,5 +1,9 @@
 # canteengo
 
+Dua aplikasi Flutter: CanteenGo di root dan GeoCamera di `geocamera/`.
+Peta starter `praktikum-07`–`praktikum-09`, cara menjalankan, keterbatasan
+prasyarat dan hasil verifikasi ada di [GEO-STAGES.md](GEO-STAGES.md).
+
 A new Flutter project.
 
 ## Getting Started
