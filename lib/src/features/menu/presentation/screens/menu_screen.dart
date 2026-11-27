@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../cart/domain/models/cart_item.dart';
+import '../../../cart/presentation/controllers/cart_controller.dart';
+import '../controllers/menu_controller.dart';
+import '../../../../common/widgets/error_state.dart';
+import '../../../../common/widgets/empty_state.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/layout/breakpoints.dart';
 import '../../../../app/theme/tokens.dart';
 
-class MenuScreen extends StatefulWidget {
+class MenuScreen extends ConsumerStatefulWidget {
   const MenuScreen({super.key});
 
   @override
-  State<MenuScreen> createState() => _MenuScreenState();
+  ConsumerState<MenuScreen> createState() => _MenuScreenState();
 }
 
-class _MenuScreenState extends State<MenuScreen> {
-  String selected = 'Semua';
-
+class _MenuScreenState extends ConsumerState<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -24,12 +30,7 @@ class _MenuScreenState extends State<MenuScreen> {
         : width > 1400
         ? 5
         : 4;
-    const items = [
-      ('Nasi Goreng', 20000),
-      ('Mie Ayam', 18000),
-      ('Es Teh Manis', 6000),
-      ('Ayam Geprek', 22000),
-    ];
+    final menu = ref.watch(filteredMenuProvider);
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -48,23 +49,49 @@ class _MenuScreenState extends State<MenuScreen> {
                     for (final category in ['Semua', 'Makanan', 'Minuman'])
                       ChoiceChip(
                         label: Text(category),
-                        selected: selected == category,
-                        onSelected: (_) => setState(() => selected = category),
+                        selected:
+                            ref.watch(menuCategoryProvider) ==
+                            ({
+                              'Semua': null,
+                              'Makanan': 'food',
+                              'Minuman': 'drink',
+                            }[category]),
+                        onSelected: (_) =>
+                            ref.read(menuCategoryProvider.notifier).state = {
+                              'Semua': null,
+                              'Makanan': 'food',
+                              'Minuman': 'drink',
+                            }[category],
                       ),
                   ],
                 ),
-                GridView.count(
-                  crossAxisCount: columns,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  mainAxisExtent:
-                      150 * MediaQuery.textScalerOf(context).scale(1),
-                  children: [
-                    for (final item in items)
-                      _MenuCard(title: item.$1, price: item.$2),
-                  ],
+                menu.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (error, stack) => ErrorState(
+                    title: 'Gagal memuat menu',
+                    onRetry: () =>
+                        ref.read(menuControllerProvider.notifier).load(),
+                  ),
+                  data: (items) => items.isEmpty
+                      ? const EmptyState(title: 'Menu kosong')
+                      : GridView.count(
+                          crossAxisCount: columns,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent:
+                              150 * MediaQuery.textScalerOf(context).scale(1),
+                          children: [
+                            for (final item in items)
+                              _MenuCard(
+                                id: item.id,
+                                title: item.name,
+                                price: item.price,
+                              ),
+                          ],
+                        ),
                 ),
                 const SizedBox(height: 24),
                 Wrap(
@@ -89,13 +116,14 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 }
 
-class _MenuCard extends StatelessWidget {
-  const _MenuCard({required this.title, required this.price});
+class _MenuCard extends ConsumerWidget {
+  const _MenuCard({required this.id, required this.title, required this.price});
+  final String id;
   final String title;
   final int price;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context, WidgetRef ref) => Card(
     child: Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -109,7 +137,9 @@ class _MenuCard extends StatelessWidget {
             child: IconButton(
               tooltip: 'Tambah $title ke keranjang',
               icon: const Icon(Icons.add_shopping_cart_outlined),
-              onPressed: () {}, // state akan dihubungkan pada praktikum 3
+              onPressed: () => ref
+                  .read(cartProvider.notifier)
+                  .add(CartItem(menuId: id, name: title, price: price)),
             ),
           ),
         ],

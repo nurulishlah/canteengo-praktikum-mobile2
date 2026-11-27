@@ -12,6 +12,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(const ProviderScope(child: CanteenGoApp()));
+    await tester.pump(const Duration(milliseconds: 400));
     SliverGridDelegateWithFixedCrossAxisCount delegate() =>
         tester.widget<GridView>(find.byType(GridView)).gridDelegate
             as SliverGridDelegateWithFixedCrossAxisCount;

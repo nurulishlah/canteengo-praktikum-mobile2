@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('exercise menu and dummy cart count are visible', (tester) async {
+  testWidgets('menu and initially empty cart are visible', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: CanteenGoApp()));
-    expect(find.text('Ayam Geprek'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Nasi Goreng'), findsOneWidget);
     await tester.tap(find.text('Ke Keranjang'));
     await tester.pumpAndSettle();
-    expect(find.text('Total 2 item di keranjang'), findsOneWidget);
+    expect(find.text('Rp 0'), findsOneWidget);
   });
 }

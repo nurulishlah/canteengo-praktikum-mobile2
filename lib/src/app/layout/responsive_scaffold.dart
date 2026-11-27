@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/cart/presentation/controllers/cart_controller.dart';
+
 import 'package:go_router/go_router.dart';
 
-class ResponsiveScaffold extends StatelessWidget {
+class ResponsiveScaffold extends ConsumerWidget {
   const ResponsiveScaffold({
     super.key,
     required this.child,
@@ -11,7 +15,17 @@ class ResponsiveScaffold extends StatelessWidget {
   final int currentIndex;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(
+      cartProvider.select(
+        (items) => items.fold<int>(0, (sum, item) => sum + item.qty),
+      ),
+    );
+    Widget cartIcon() => Badge(
+      isLabelVisible: count > 0,
+      label: Text('$count'),
+      child: const Icon(Icons.shopping_cart),
+    );
     void navigate(int index) =>
         context.goNamed(['menu', 'orders', 'cart'][index]);
     if (MediaQuery.sizeOf(context).width < 600) {
@@ -20,7 +34,7 @@ class ResponsiveScaffold extends StatelessWidget {
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentIndex,
           onDestinationSelected: navigate,
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.restaurant_menu),
               label: 'Menu',
@@ -29,10 +43,7 @@ class ResponsiveScaffold extends StatelessWidget {
               icon: Icon(Icons.receipt_long),
               label: 'Pesanan',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.shopping_cart),
-              label: 'Keranjang',
-            ),
+            NavigationDestination(icon: cartIcon(), label: 'Keranjang'),
           ],
         ),
       );
@@ -44,7 +55,7 @@ class ResponsiveScaffold extends StatelessWidget {
             selectedIndex: currentIndex,
             onDestinationSelected: navigate,
             labelType: NavigationRailLabelType.all,
-            destinations: const [
+            destinations: [
               NavigationRailDestination(
                 icon: Icon(Icons.restaurant_menu),
                 label: Text('Menu'),
@@ -54,7 +65,7 @@ class ResponsiveScaffold extends StatelessWidget {
                 label: Text('Pesanan'),
               ),
               NavigationRailDestination(
-                icon: Icon(Icons.shopping_cart),
+                icon: cartIcon(),
                 label: Text('Keranjang'),
               ),
             ],
