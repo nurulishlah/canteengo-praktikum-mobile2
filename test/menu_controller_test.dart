@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('menu controller transitions from loading to repository data', () async {
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [menuRepoProvider.overrideWithValue(FakeMenuRepo())],
+    );
     addTearDown(container.dispose);
     expect(container.read(menuControllerProvider).isLoading, isTrue);
     await Future<void>.delayed(const Duration(milliseconds: 450));

@@ -4,6 +4,10 @@ abstract class MenuRepo {
   Future<List<MenuItem>> fetchMenu();
 }
 
+abstract class RefreshableMenuRepo implements MenuRepo {
+  Future<List<MenuItem>> refresh();
+}
+
 class FakeMenuRepo implements MenuRepo {
   @override
   Future<List<MenuItem>> fetchMenu() async {

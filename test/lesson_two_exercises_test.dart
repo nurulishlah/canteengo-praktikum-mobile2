@@ -1,3 +1,5 @@
+import 'package:canteengo/src/features/menu/data/repo/menu_repo.dart';
+import 'package:canteengo/src/features/menu/presentation/controllers/menu_controller.dart';
 import 'package:canteengo/src/features/menu/presentation/screens/menu_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +14,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: MenuScreen())),
+      ProviderScope(
+        overrides: [menuRepoProvider.overrideWithValue(FakeMenuRepo())],
+        child: const MaterialApp(home: MenuScreen()),
+      ),
     );
     await tester.pump(const Duration(milliseconds: 400));
     final grid = tester.widget<GridView>(find.byType(GridView));
