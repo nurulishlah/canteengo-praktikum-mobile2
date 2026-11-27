@@ -2,32 +2,38 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geocamera_app/main.dart';
 
 void main() {
   testWidgets('Rapid taps start only one camera request', (tester) async {
-    const camera = MethodChannel('plugins.flutter.io/image_picker');
+    const channel = MethodChannel('plugins.flutter.io/image_picker');
     final pending = Completer<Object?>();
     var requests = 0;
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(camera, (call) {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) {
       requests++;
       return pending.future;
     });
-    addTearDown(() => messenger.setMockMethodCallHandler(camera, null));
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.text('Ambil Foto & Lokasi'));
     await tester.tap(find.text('Ambil Foto & Lokasi'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 110));
     expect(requests, 1);
     pending.complete(null);
     await tester.pumpAndSettle();
   });
 
-  testWidgets('GPS failure preserves captured photo', (tester) async {
+  testWidgets('GPS failure preserves newly captured photo', (tester) async {
     final photo = File('.dart_tool/test-photo.png');
     photo.writeAsBytesSync(
       base64Decode(
@@ -46,6 +52,7 @@ void main() {
     });
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.text('Ambil Foto & Lokasi'));
+    await tester.pump(const Duration(milliseconds: 110));
     await tester.pumpAndSettle();
     expect(find.textContaining('Gagal mengambil data:'), findsOneWidget);
     expect(
@@ -65,5 +72,7 @@ void main() {
     expect(find.text('Lokasi belum diambil'), findsOneWidget);
     expect(find.byIcon(Icons.camera_alt), findsOneWidget);
     expect(find.text('Belum ada foto'), findsOneWidget);
+    expect(find.byType(AnimatedOpacity), findsWidgets);
+    expect(find.byType(AnimatedScale), findsOneWidget);
   });
 }
